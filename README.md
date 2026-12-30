@@ -1,110 +1,102 @@
-# NeoSavePort v0.1.0 (developer preview)
+# NeoSavePort v0.2.0 — stock beta
 
-An offline NEO Scavenger save migration and diagnostics utility. This is a
-**developer preview**, not a one-click universal converter. It never writes
-to the original save or the live Flash SharedObjects slot.
+Offline save migration and diagnostics for NEO Scavenger. The Windows x64
+package has a simple folder/EXE-picker app; no Python install is needed.
 
-## What works today
+## Windows quick start
 
-| Route | Verification |
-| --- | --- |
-| NSE 7.4.7 -> 7.4.8, reviewed personal profile | Full migrated save, 231 references, runtime load verified |
-| Changed registration order -> 7.4.8 | Actual engine catalogs, reordered mod fixture, runtime load verified |
-| Vanilla 1.15 -> stock NSE 7.4.8 | Controlled new and one-hour saves, runtime load and resave verified |
-| Vanilla 1.15 -> reviewed personal NSE 7.4.8 | Same two controlled cases, runtime load and resave verified |
-| Arbitrary older/late-game/modded save | Not yet verified; requires its own source and target profiles |
+1. Close the game. Make a separate copy of nsSGv1.sol outside Flash
+   SharedObjects, and keep the original and old installation safe.
+2. Extract the complete Windows ZIP into its own folder. Keep the _internal
+   directory alongside NeoSavePort.exe. Run NeoSavePort.exe.
+3. Select the original game folder or EXE, and the new stock NSE 7.4.8
+   folder or EXE. Detection compares the decoded executable movie, ordered
+   registered mods, and the loaded XML data fingerprints. It does not run
+   the selected executable. Renamed projector wrappers can be recognized.
+4. Select the **backup** save and confirm it came from the detected stock
+   source. If the old installation is already gone, you may explicitly
+   select **Stock vanilla 1.15** or **Stock NSE 7.4.7** instead, but that
+   original installation is not independently verified. A save's embedded
+   base game version does not reliably identify NSE.
+5. Preview (no writes). If it passes, Convert Backup Copy to a new filename.
+   A local migration report is written alongside the output. Test the
+   migrated copy in the new game; retain the original.
 
-The tests of the actual game used private local installations and saves.
-These are **not** included in this repository. The included regression tests
-use entirely synthetic data. There is currently no bundled universal profile
-database or automatic game-runtime catalog exporter. Do not assume a save is
-supported merely because its filename or base version looks familiar.
+**Stock beta.** Source stock NSE 7.4.7 -> reviewed stock NSE 7.4.8 is now
+automatic for supported references. A progressed stock 747 fixture was
+converted, resumed and resaved in the actual target engine. Vanilla 1.15
+directly to stock 748 is available for conservative early-game cases
+(no NPC/faction/non-default combat state, up to 24 game hours, reviewed
+item/recipe/condition/trigger IDs). Fresh and controlled one-hour vanilla
+fixtures were converted, resumed and resaved. A longer progressed vanilla
+playthrough is not yet fully reviewed. All unsupported or ambiguous saved
+references, changed active terrain, unknown data and mod combinations refuse.
+Even a successful Resume is not universal compatibility proof.
 
-## Quick local inspection
+Extra registered mods, edited XML, unknown executable builds and NSE test
+versions are intentionally not treated as the reviewed stock profiles.
+The engine may still be recognized while the data is classified as
+unreviewed. There is no automatic guess that an unknown profile is stock.
+A version string in a save cannot identify the old NSE version. The original
+and migrated save must be separate, and existing output is never overwritten.
 
-Requirements: Python 3.10+; standard library only. Tkinter is optional for
-the compatibility report dialog. GitHub CLI is optional for posting an issue.
+## Optional compatibility issue report
 
-1. Close the game and copy its save to a normal backup folder outside
-   SharedObjects.
-2. Open a terminal in NeoSavePort's source folder:
+On refusal, choose Compatibility Report. Privacy checkboxes control whether
+the exact preview includes relative mod registration labels/order,
+version/catalog digests, or unresolved numeric IDs. Unchecked by default.
+No save attachment/hash, full paths, account details, credentials, or raw
+exception text are posted. Copy the preview or explicitly submit to this
+repository using your installed and authenticated GitHub CLI. The account
+that creates the issue will be visible as its author. No automatic upload
+or network access is enabled unless you explicitly submit.
 
-       python neo_save_inspect.py "C:\Backups\nsSGv1.sol"
+## What's bundled
 
-   Optional: include your ordered mod registration file:
+Only original tool code and data-only reviewed numeric ID mapping tables,
+exact stock installation fingerprints, and initial trigger/recipe/weather
+baseline values. No original game executable, mod asset, complete game
+catalog, map file, player save, or private configuration is distributed.
+The map is read from the player's verified target installation when needed.
+The Windows ZIP includes Python/Tk runtime components and their notices;
+the app is unsigned, so Windows may display its usual downloaded-app prompt.
 
-       python neo_save_inspect.py "C:\Backups\nsSGv1.sol" --getmods "C:\Games\NEO Scavenger\getmods.php"
+## Command-line/source use
 
-   This prints local diagnostic information. It does not upload or edit
-   anything. The save fingerprint is local only. Vanilla and NSE saves can
-   contain the same base-engine version field; that field alone cannot
-   identify the NSE version.
+Python 3.10+ (standard library; Tkinter optional). For diagnostics:
 
-3. To optionally open a public issue preview for an unknown profile:
+    python neo_save_inspect.py "C:\Backups\nsSGv1.sol"
+    python neo_stock_migrate.py --detect "C:\Games\NEO Scavenger\NEOScavenger.exe"
 
-       python neo_save_inspect.py "C:\Backups\nsSGv1.sol" --getmods "C:\Games\NEO Scavenger\getmods.php" --ticket-ui
+For reviewed stock conversion:
 
-   The preview has three unchecked-by-default privacy checkboxes: mod
-   names/order, version/catalog fingerprints, and unresolved numeric IDs.
-   No saved game or save hash, character/account fields, absolute paths,
-   raw exception logs or credentials are included. Custom mod labels may
-   identify your installed modifications; inspect the preview first.
-   The Submit button asks for explicit confirmation before using your own
-   authenticated GitHub CLI to create a public issue. Your GitHub account
-   will be visible as the author. No token is bundled and no automatic
-   network send is enabled.
+    python neo_stock_migrate.py --source "C:\Backups\nsSGv1.sol" --source-install "C:\OldGame" --target-install "C:\NewGame" --attest-source --dry-run
 
-## Migration (reviewed profiles only)
+Replace --dry-run with --output "C:\Backups\ported.sol" for a separate copy.
+Optional --report sets a separate new JSON report path. If old stock install
+is unavailable, use --source-profile vanilla or --source-profile stock747
+instead of --source-install; --attest-source is still required.
 
-With a trustworthy local registry and both actual runtime catalogs:
+The 0.1 reviewed registry chain remains available for advanced profiles,
+custom mod combinations and future transitions. See [PROFILES.md](PROFILES.md).
+Automatic arbitrary mod catalog capture is not provided yet. Unknown cases
+need actual source/target catalog review.
 
-       python neo_save_chain.py --registry reviewed-chain.json --source "C:\Backups\nsSGv1.sol" --inspect
-       python neo_save_chain.py --registry reviewed-chain.json --source "C:\Backups\nsSGv1.sol" --dry-run
-       python neo_save_chain.py --registry reviewed-chain.json --source "C:\Backups\nsSGv1.sol" --output "C:\Backups\ported.sol" --report "C:\Backups\port-audit.json"
+Run synthetic tests:
 
-Supply --target PROFILE_ID to select a reviewed destination other than the
-registry's current profile (not necessarily the newest NSE release).
-A trusted snapshot binding supplied through --binding may identify a save
-not listed by SHA-256, but it must represent the save's actual original
-installation, not an inferred mod list. Optionally compare the actual
---source-getmods and --target-getmods registration files to the reviewed
-digests. Unknown, ambiguous, unsupported, and incompatible profiles refuse
-instead of guessing. Both source and destination must be outside the live
-save slot, and the destination must not already exist. The tool never
-installs or updates the game.
+    python -B -m unittest discover -s tests -v
 
-See [Profile format](PROFILES.md) for the local reviewed-evidence formats.
-Future version migration edges are directed and verified step-by-step in
-memory. A multi-hop route emits nothing if any step fails. New versions
-require new reviewed catalog pairs and, where necessary, schema adapters.
+To build the portable Windows GUI from source, use PyInstaller 6.16.0 in a
+separate environment:
 
-### Current vanilla limits
+    python -m PyInstaller --noconfirm --clean --windowed --onedir --name NeoSavePort --add-data "stock_profiles.json;." neo_stock_app.py
 
-Vanilla's recipe and terrain identities were not all stable: some old
-recipe IDs were reused, map cells changed, and vanilla lacks weather data
-that the NSE loader expects. The direct adapter handles a specifically
-reviewed initial or controlled early-game save by rebasing default recipes,
-preserving reviewed learned recipes and consumed encounter triggers, and
-initializing missing weather from a same-time target baseline. It only
-accepts explicitly reviewed save fingerprints for those adapters. General
-mid/late-game vanilla saves, NPC/faction/combat and story history, arbitrary
-mod combinations, and changed/unreviewed authored identities still need
-their own testing and review. A successful load alone is not proof of
-semantic compatibility.
-
-## Testing
-
-       python -B -m unittest discover -s tests -v
-
-The test suite exercises synthetic ID migration, route chaining, failure
-and ambiguity refusal, and privacy sanitization/mocked issue submission.
-No game launch or network submission occurs during these tests.
-
-## Attribution and scope
+The stock mapping table contains functional numeric identities and digests
+derived from actual engine capture, not the original catalog text. It
+covers verified matching rows and reviewed identity changes such as the
+stock 747/748 hospital gown rename and sleeping/Saginaw condition aliases.
+Removed card conditions and changed/unmapped encounter references are refused.
 
 Unofficial independent tool for NEO Scavenger and Chiko's NEO Scavenger
-Extended. It does not include game executables, game or mod assets, original
-game catalogs, private player data, or copies of a game. Please use only
-your own legitimate installation and backup copies. No affiliation with
-Blue Bottle Games or the NSE author is implied.
+Extended. Only use your own legitimate copy and backup saves.
 

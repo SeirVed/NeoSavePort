@@ -9,3 +9,8 @@ local-reviewed-chain.json
 *catalog*.json
 *evidence*.json
 *report*.json
+build/
+dist/
+build-deps/
+*.spec
+*.log
